@@ -250,8 +250,8 @@ actor ESPNClient {
                 statusText = ""
             }
 
-            let notes = (comp.notes ?? []).compactMap { $0.headline }.joined(separator: " ").lowercased()
-            let excluded = notes.contains("cup") && (notes.contains("championship") || notes.contains("final"))
+            let notes = (comp.notes ?? []).compactMap { $0.headline }.joined(separator: " ")
+            let excluded = Self.isExcludedCupGame(notes: notes)
 
             return GameInfo(
                 id: e.id, date: date, state: state, statusText: statusText,
@@ -260,6 +260,15 @@ actor ESPNClient {
                 excluded: excluded
             )
         }
+    }
+
+    /// True only for the NBA Cup championship game. Group play, quarterfinals and semifinals count as regular season games,
+    /// so "Quarterfinal", "Semifinal" and "Semi-Final" must not match: only a standalone "final" (or "championship") does.
+    static func isExcludedCupGame(notes: String) -> Bool {
+        let n = notes.lowercased()
+        guard n.contains("cup") else { return false }
+        if n.contains("championship") { return true }
+        return n.range(of: #"(?<![a-z\-])finals?\b"#, options: .regularExpression) != nil
     }
 
     // MARK: Box score
