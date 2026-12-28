@@ -278,6 +278,14 @@ enum LeagueSheetClient {
         return nil
     }
 
+    /// The ACBL 2026/27 Season sheet. Change this when the league starts a new one.
+    static let leagueSheetID = "1A-e0RZJ-ccr9vSWwpQzHuR4tlcPMHlxONrbnQJR1oso"
+
+    /// The sheet to read: the link saved on this phone if there is a valid one, else the league's.
+    static func activeSheetID(savedLink: String?) -> String {
+        savedLink.flatMap { sheetID(from: $0) } ?? leagueSheetID
+    }
+
     static func csvURL(id: String, tab: String?) -> URL? {
         var c = URLComponents(string: "https://docs.google.com/spreadsheets/d/\(id)/gviz/tq")
         c?.queryItems = [
@@ -324,7 +332,6 @@ final class LeagueSheetStore: ObservableObject {
     enum Status: Equatable {
         case idle
         case loading
-        case noLink
         case live(tab: String, count: Int)
         case saved(tab: String, date: Date, reason: String)
         /// The active tab wasn't usable, so last week's tab is standing in.
@@ -367,10 +374,7 @@ final class LeagueSheetStore: ObservableObject {
 
     func load(force: Bool = false) async {
         let week = LeagueSheet.activeWeek()
-        guard let id = LeagueSheetClient.sheetID(from: UserDefaults.standard.string(forKey: Self.linkKey) ?? "") else {
-            set(nil, .noLink)
-            return
-        }
+        let id = LeagueSheetClient.activeSheetID(savedLink: UserDefaults.standard.string(forKey: Self.linkKey))
         // Don't refetch on every tab switch.
         if !force, let live = lastLive, live.tab == week.tab, Date().timeIntervalSince(live.date) < 300,
            case .live = status { return }

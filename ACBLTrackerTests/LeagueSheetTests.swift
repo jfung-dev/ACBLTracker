@@ -72,6 +72,16 @@ final class LeagueSheetTests: XCTestCase {
         XCTAssertEqual(LeagueSheetClient.csvURL(id: id, tab: "W3")?.query, "tqx=out:csv&headers=0&sheet=W3")
     }
 
+    func testLeagueSheetIsUsedUnlessAnotherValidLinkIsSaved() {
+        let league = LeagueSheetClient.leagueSheetID
+        XCTAssertEqual(LeagueSheetClient.sheetID(from: league), league)
+        for saved in [nil, "", "https://example.com"] {
+            XCTAssertEqual(LeagueSheetClient.activeSheetID(savedLink: saved), league)
+        }
+        let other = "1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-abcd"
+        XCTAssertEqual(LeagueSheetClient.activeSheetID(savedLink: "https://docs.google.com/spreadsheets/d/\(other)/edit"), other)
+    }
+
     // MARK: Tab rollover (Tuesday 5 pm Pacific)
 
     private func date(_ iso: String) -> Date { ISO8601DateFormatter().date(from: iso)! }
