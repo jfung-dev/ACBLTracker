@@ -100,6 +100,107 @@
           ]
         }
       ]
+    },
+    "2026-12-22": {
+      "sheet": "W10",
+      "teams": [
+        {
+          "name": "Fools Rule (Sam)",
+          "players": [
+            "Tyrese Maxey|PHI", "Stephon Castle|SAS", "Michael Porter Jr.|NOP", "Desmond Bane|ORL", "Anthony Davis|WAS",
+            "Darius Garland|LAC", "Ace Bailey|UTA", "Kelly Oubre Jr.|IND",
+            "Onyeka Okongwu|ATL", "Ivica Zubac|IND", "Devin Vassell|SAS", "Kingston Flemings|ATL", "Kevin Porter Jr.|ORL", "Reed Sheppard|HOU"
+          ]
+        },
+        {
+          "name": "Beaucoup Buckets (Evan)",
+          "players": [
+            "Shai Gilgeous-Alexander|OKC", "Trae Young|WAS", "Pascal Siakam|IND", "Scottie Barnes|TOR", "Zach LaVine|SAC",
+            "De'Andre Hunter|SAC", "Ajay Mitchell|OKC", "Domantas Sabonis|SAC",
+            "Aday Mara|OKC", "Anthony Black|ORL", "Obi Toppin|IND", "Andrew Wiggins|MIA", "Anfernee Simons|PHI", "Sandro Mamukelashvili|LAL"
+          ]
+        },
+        {
+          "name": "Beginner's Luka (Kojiro)",
+          "players": [
+            "Luka Dončić|LAL", "Jamal Murray|DEN", "AJ Dybantsa|WAS", "Jaden McDaniels|MIN", "Donovan Clingan|POR",
+            "Immanuel Quickley|TOR", "Tristan da Silva|ORL", "Brice Sensabaugh|UTA",
+            "VJ Edgecombe|PHI", "Tre Jones|CHI", "Zaccharie Risacher|DAL", "Jalen Smith|CHI", "Jalen Duren|DET"
+          ]
+        },
+        {
+          "name": "Montlake Maulers (Steve)",
+          "players": [
+            "Jayson Tatum|BOS", "Saddiq Bey|NOP", "Jaren Jackson Jr.|UTA", "Jalen Green|NOP", "Ryan Rollins|MIL",
+            "Dejounte Murray|PHX", "Andrew Nembhard|IND", "Pelle Larsson|MIA",
+            "Kyle Kuzma|MIL", "Isaiah Stewart|MEM", "Jaylen Wells|MEM", "Tyrese Haliburton|IND", "Chet Holmgren|OKC", "Kawhi Leonard|TOR"
+          ]
+        },
+        {
+          "name": "Yugo Boss (Igor)",
+          "players": [
+            "Nikola Jokić|DEN", "Deni Avdija|POR", "Julius Randle|BKN", "Norman Powell|CHI", "James Harden|CLE",
+            "Jonathan Kuminga|MIN", "John Collins|DET", "Duncan Robinson|DET",
+            "Mikal Bridges|NYK", "Klay Thompson|MIA", "Darryn Peterson|UTA", "Buddy Hield|CHI", "Fred VanVleet|HOU", "Aaron Gordon|DEN"
+          ]
+        },
+        {
+          "name": "Jammin' Bandits",
+          "players": [
+            "Cooper Flagg|DAL", "Yaxel Lendeborg|GSW", "Joel Embiid|PHI", "Austin Reaves|LAL", "Keyonte George|UTA",
+            "Amen Thompson|HOU", "Daniss Jenkins|DET", "Jabari Smith Jr.|HOU",
+            "Cam Spencer|MEM", "Kel'el Ware|MIL", "Naji Marshall|DAL", "Paul Reed|DET", "Peyton Watson|CLE", "CJ McCollum|ATL"
+          ]
+        },
+        {
+          "name": "The Spirit of OGs Putback (Leo)",
+          "players": [
+            "Devin Booker|PHX", "Stephen Curry|GSW", "Brandon Ingram|LAC", "OG Anunoby|NYK", "Alperen Sengun|HOU",
+            "Dylan Harper|SAS", "Jaime Jaquez Jr.|MIL", "Payton Pritchard|BOS",
+            "Toumani Camara|POR", "Brayden Burries|MIL", "Walker Kessler|LAL", "Wendell Carter Jr.|ORL", "DeMar DeRozan|DEN", "Nolan Traore|BKN"
+          ]
+        },
+        {
+          "name": "Brun and Gun (Jon)",
+          "players": [
+            "Jalen Brunson|NYK", "Ayo Dosunmu|MIN", "Kevin Durant|HOU", "Cameron Johnson|DEN", "Zion Williamson|NOP",
+            "Mikel Brown Jr.|BKN", "Derrick White|BOS", "Naz Reid|CHA",
+            "Kyrie Irving|DAL", "Keegan Murray|SAC", "Grayson Allen|CHA", "Caleb Wilson|CHI", "Cameron Boozer|MEM", "Shaedon Sharpe|POR"
+          ]
+        },
+        {
+          "name": "You had me at Herro (Jordan)",
+          "players": [
+            "Donovan Mitchell|CLE", "Tyler Herro|MIL", "Jaylen Brown|PHI", "RJ Barrett|TOR", "Evan Mobley|CLE",
+            "Jalen Suggs|ORL", "Miles Bridges|PHX", "Trey Murphy III|BKN",
+            "Aaron Nesmith|IND", "Isaiah Joe|DET", "Jarrett Allen|CLE", "Aaron Wiggins|ATL", "Jakob Poeltl|TOR", "Josh Giddey|CHI"
+          ]
+        },
+        {
+          "name": "Ginobimura (Gabe)",
+          "players": [
+            "Darius Acuff Jr.|SAC", "Jared McCain|OKC", "Matas Buzelis|CHI", "Nickeil Alexander-Walker|ATL", "Bam Adebayo|MIA",
+            "Kyshawn George|WAS", "Ty Jerome|MEM", "Brandin Podziemski|GSW",
+            "Rui Hachimura|LAC", "Maxime Raynaud|SAC", "Jordan Poole|NOP", "Alex Sarr|WAS", "Anthony Edwards|MIN", "Paolo Banchero|ORL"
+          ]
+        },
+        {
+          "name": "Duffelbagz",
+          "players": [
+            "Giannis Antetokounmpo|MIA", "Lauri Markkanen|UTA", "Karl-Anthony Towns|NYK", "Ja Morant|POR", "Coby White|CHA",
+            "LeBron James|PHI", "Damian Lillard|POR", "Jalen Johnson|ATL",
+            "Dillon Brooks|PHX", "Kon Knueppel|CHA", "Collin Murray-Boyles|TOR", "Davion Mitchell|MIA", "Christian Braun|DEN", "Jimmy Butler III|GSW"
+          ]
+        },
+        {
+          "name": "Xuerta Dingoes (Grant)",
+          "players": [
+            "LaMelo Ball|MIN", "Cade Cunningham|DET", "Victor Wembanyama|SAS", "Brandon Miller|CHA", "Franz Wagner|ORL",
+            "Paul George|BOS", "Jeremiah Fears|NOP", "Derik Queen|NOP",
+            "De'Aaron Fox|SAS", "Zach Edey|MEM", "Keaton Wagler|LAC", "Ausar Thompson|DET", "Cedric Coward|MEM", "Quentin Grimes|LAL"
+          ]
+        }
+      ]
     }
   }
 }

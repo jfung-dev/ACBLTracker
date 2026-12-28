@@ -209,27 +209,21 @@ struct FreeAgentsView: View {
                     Text("Reading the \(week.tab) tab...").font(.footnote).foregroundStyle(.secondary)
                 }
             }
-        case .noLink, .unavailable:
-            bundledNote(week: week)
+        case .unavailable(let reason):
+            bundledNote(week: week, reason: reason, at: at)
         }
     }
 
-    @ViewBuilder
-    private func bundledNote(week: LeagueSheet.ActiveWeek) -> some View {
-        let linked: Bool = { if case .unavailable = sheet.status { return true } else { return false } }()
-        let why: String = { if case .unavailable(let r) = sheet.status { return r + " " } else { return "" } }()
-        let at = sheet.checkedAt.map { " Checked \($0.formatted(date: .omitted, time: .shortened))." } ?? ""
+    private func bundledNote(week: LeagueSheet.ActiveWeek, reason: String, at: String) -> some View {
+        let text: String
         if let tab = taken.sheet {
-            if tab == week.tab && !linked {
-                note("Using the bundled \(tab) rosters. Tap the link button and paste your league sheet's link so each new week loads on its own.", systemImage: "info.circle", warn: false)
-            } else if tab == week.tab {
-                note("\(why)Using the bundled \(tab) rosters.\(at)", systemImage: "exclamationmark.triangle.fill", warn: true)
-            } else {
-                note("\(why)The bundled rosters are from \(tab), but \(week.tab) is the week to look at. Tap the link button to read it from the sheet.", systemImage: "exclamationmark.triangle.fill", warn: true)
-            }
+            text = tab == week.tab
+                ? "\(reason) Using the bundled \(tab) rosters.\(at)"
+                : "\(reason) The bundled rosters are from \(tab), but \(week.tab) is the week to look at, so some of these players may be taken. Pull down to try again.\(at)"
         } else {
-            note("\(why)No league rosters are available, so only your own players are left out. Tap the link button to read them from the sheet.", systemImage: "exclamationmark.triangle.fill", warn: true)
+            text = "\(reason) No league rosters are available, so only your own players are left out. Pull down to try again.\(at)"
         }
+        return note(text, systemImage: "exclamationmark.triangle.fill", warn: true)
     }
 
     private func note(_ text: String, systemImage: String, warn: Bool) -> some View {
@@ -376,7 +370,7 @@ struct FreeAgentsView: View {
     }
 }
 
-/// Where Jon pastes the league sheet link once. It stays on the phone and is not part of the code.
+/// Optional: point the app at a different sheet than the built-in league one. The link stays on the phone.
 struct LeagueSheetLinkView: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage(LeagueSheetStore.linkKey) private var link = ""
@@ -401,7 +395,7 @@ struct LeagueSheetLinkView: View {
                     Text("League sheet link")
                 } footer: {
                     let week = LeagueSheet.activeWeek()
-                    Text("Paste the link to the ACBL sheet (anyone with the link must be able to open it). The Free Agents tab reads the \(week.tab) tab now and moves to the next week's tab every Tuesday at 5 pm Pacific. The link stays on this phone.")
+                    Text("The app already knows the ACBL sheet, so leave this blank unless the league moves to a new one (anyone with the link must be able to open it). The Free Agents tab reads the \(week.tab) tab now and moves to the next week's tab every Tuesday at 5 pm Pacific.")
                 }
             }
             .navigationTitle("League sheet")

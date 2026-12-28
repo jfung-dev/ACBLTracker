@@ -44,6 +44,7 @@ enum LeagueSheet {
         "SGA": "Shai Gilgeous-Alexander", "KAT": "Karl-Anthony Towns", "Spicy P": "Pascal Siakam",
         "NAW": "Nickeil Alexander-Walker", "Podz": "Brandin Podziemski", "Ant": "Anthony Edwards",
         "Mamu": "Sandro Mamukelashvili", "Giannis": "Giannis Antetokounmpo", "LeBron": "LeBron James",
+        "CMB": "Collin Murray-Boyles",
     ].map { ($0.key.normalizedName, $0.value) })
 
     // MARK: CSV
@@ -86,8 +87,11 @@ enum LeagueSheet {
         let s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         var team: String?
         var body: String
-        if let c = s.captures(#"^(.+?)\s*-\s*([A-Za-z]{2,5})\s*-\s*([GFC])$"#), isTeam(c[1]) {
-            body = c[0]; team = c[1]
+        if let c = s.captures(#"^(.+?)\s*-\s*([A-Za-z]{2,5}(?:/[A-Za-z]{2,5})*)\s*-\s*([GFC])$"#),
+           c[1].split(separator: "/").allSatisfy({ isTeam(String($0)) }) {
+            body = c[0]
+            // "DEN/LAC" (just traded) doesn't say which team ESPN has him on, so leave the team open.
+            team = c[1].contains("/") ? nil : c[1]
         } else if let c = s.captures(#"^([GFC])(?:\s*-{1,2}\s*|\s+)(.+)$"#) {
             body = c[1]
         } else {
@@ -122,7 +126,8 @@ enum LeagueSheet {
     }
 
     /// Matches a parsed cell to an NBA player. Tries the exact name, then the last name (on his team when the
-    /// cell names one), then small typos. Returns nil rather than guessing between two players.
+    /// cell names one), then short first names, small typos, and last a surname only one NBA player has.
+    /// Returns nil rather than guessing between two players.
     static func resolve(_ cell: SheetCell, in players: [DirectoryPlayer]) -> DirectoryPlayer? {
         let team = cell.team.map(TeamAlias.canon)
         let normed = players.map { (player: $0, name: $0.name.normalizedName) }
@@ -148,6 +153,12 @@ enum LeagueSheet {
             }
             if sameLast.count == 1 { return sameLast[0].player }
 
+            // Short first name: "Ant Edwards", "Cam Johnson".
+            if tokenCount >= 2, let first = key.split(separator: " ").first, first.count >= 2 {
+                let short = pool.filter { lastToken($0.name) == last && $0.name.hasPrefix(first) }
+                if short.count == 1 { return short[0].player }
+            }
+
             if tokenCount >= 2 {
                 let scored = pool.map { (item: $0, d: levenshtein($0.name, key)) }
                     .filter { $0.d <= 2 }
@@ -155,12 +166,25 @@ enum LeagueSheet {
                 if let best = scored.first, scored.count == 1 || scored[1].d > best.d { return best.item.player }
             }
 
-            // One word with a typo ("LaSmelo"), only when the team narrows it down.
-            if team != nil, tokenCount == 1 {
+            if team != nil {
+                // First name only: "BAM (MIA)".
+                if tokenCount == 1 {
+                    let byFirst = pool.filter { $0.name.split(separator: " ").first.map(String.init) == key }
+                    if byFirst.count == 1 { return byFirst[0].player }
+                }
+                // A typo in the one word ("LaSmelo") or in the last name ("Air Podziemskis"), only when the
+                // team narrows it down.
                 let close = pool.filter { item in
-                    item.name.split(separator: " ").contains { $0.count >= 5 && levenshtein(String($0), key) <= 1 }
+                    item.name.split(separator: " ").contains { $0.count >= 5 && levenshtein(String($0), last) <= 1 }
                 }
                 if close.count == 1 { return close[0].player }
+            }
+
+            // The sheet and ESPN disagree on his team (a recent move), but nobody else has that last name.
+            if tokenCount == 1 {
+                var anywhere = normed.filter { lastToken($0.name) == last }
+                if let initial = cell.initial { anywhere = anywhere.filter { $0.name.first == initial } }
+                if anywhere.count == 1 { return anywhere[0].player }
             }
         }
         return nil
@@ -254,6 +278,14 @@ enum LeagueSheetClient {
         return nil
     }
 
+    /// The ACBL 2026/27 Season sheet. Change this when the league starts a new one.
+    static let leagueSheetID = "1A-e0RZJ-ccr9vSWwpQzHuR4tlcPMHlxONrbnQJR1oso"
+
+    /// The sheet to read: the link saved on this phone if there is a valid one, else the league's.
+    static func activeSheetID(savedLink: String?) -> String {
+        savedLink.flatMap { sheetID(from: $0) } ?? leagueSheetID
+    }
+
     static func csvURL(id: String, tab: String?) -> URL? {
         var c = URLComponents(string: "https://docs.google.com/spreadsheets/d/\(id)/gviz/tq")
         c?.queryItems = [
@@ -300,7 +332,6 @@ final class LeagueSheetStore: ObservableObject {
     enum Status: Equatable {
         case idle
         case loading
-        case noLink
         case live(tab: String, count: Int)
         case saved(tab: String, date: Date, reason: String)
         /// The active tab wasn't usable, so last week's tab is standing in.
@@ -343,10 +374,7 @@ final class LeagueSheetStore: ObservableObject {
 
     func load(force: Bool = false) async {
         let week = LeagueSheet.activeWeek()
-        guard let id = LeagueSheetClient.sheetID(from: UserDefaults.standard.string(forKey: Self.linkKey) ?? "") else {
-            set(nil, .noLink)
-            return
-        }
+        let id = LeagueSheetClient.activeSheetID(savedLink: UserDefaults.standard.string(forKey: Self.linkKey))
         // Don't refetch on every tab switch.
         if !force, let live = lastLive, live.tab == week.tab, Date().timeIntervalSince(live.date) < 300,
            case .live = status { return }
