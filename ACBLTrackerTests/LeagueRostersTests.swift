@@ -31,14 +31,15 @@ final class LeagueRostersTests: XCTestCase {
         XCTAssertNil(r.snapshot(for: "2026-10-13"))
     }
 
-    /// Catches a typo in the bundled file: every team in every week lists a full 14-man roster.
+    /// Catches a typo in the bundled file: every team lists a full 14-man roster,
+    /// or 13 when the sheet shows a vacant slot.
     func testBundledFileHasFullRosters() throws {
         let url = try XCTUnwrap(Bundle.main.url(forResource: "LeagueRosters", withExtension: "json"))
         let r = try JSONDecoder().decode(LeagueRosters.self, from: Data(contentsOf: url))
         XCTAssertFalse(r.weeks.isEmpty)
         for (key, week) in r.weeks {
             for team in week.teams {
-                XCTAssertEqual(team.players.count, 14, "\(team.name) in \(key)")
+                XCTAssertTrue((13...14).contains(team.players.count), "\(team.name) in \(key)")
             }
         }
     }

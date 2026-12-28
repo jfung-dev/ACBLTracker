@@ -11,6 +11,8 @@ final class LeagueSheetTests: XCTestCase {
         "Shai Gilgeous-Alexander|OKC", "Jayson Tatum|BOS", "Nikola Jokić|DEN", "Cooper Flagg|DAL",
         "Sandro Mamukelashvili|LAL", "Derrick White|BOS", "Colin White|CHA", "Kevin Durant|HOU",
         "Kyle Kuzma|MIL", "CJ McCollum|NO", "Paolo Banchero|ORL", "Jaren Jackson Jr.|UTAH",
+        "Daniss Jenkins|DET", "Bam Adebayo|MIA", "Brandin Podziemski|GS", "Anthony Edwards|MIN", "Justin Edwards|PHI",
+        "Collin Murray-Boyles|TOR", "Aaron Gordon|DEN", "Buddy Hield|CHA", "Jalen Green|PHX", "AJ Green|MIL",
     ].map { s -> DirectoryPlayer in
         let p = s.split(separator: "|").map(String.init)
         return DirectoryPlayer(id: p[0], name: p[0], teamID: p[1], teamAbbr: p[1], position: "PG", headshot: nil)
@@ -36,6 +38,21 @@ final class LeagueSheetTests: XCTestCase {
         XCTAssertEqual(who("G C.J. McCollum"), "CJ McCollum")
     }
 
+    /// Cells from the W10 tab. Each of these players is rostered, so a miss shows him as a free agent.
+    func testWeekTenCellsResolve() {
+        XCTAssertEqual(who("G #24 Daniss Jenkins (det)"), "Daniss Jenkins")
+        XCTAssertEqual(who("C - BAM (MIA)"), "Bam Adebayo")
+        XCTAssertEqual(who("G - Air Podziemskis (GSW)"), "Brandin Podziemski")
+        XCTAssertEqual(who("G - Ant Edwards (INJ)"), "Anthony Edwards")
+        XCTAssertEqual(who("F CMB (Tor)"), "Collin Murray-Boyles")
+        XCTAssertEqual(who("A. Gordon - DEN/LAC - C"), "Aaron Gordon")
+    }
+
+    func testStaleTeamOnlyMatchesAUniqueLastName() {
+        XCTAssertEqual(who("B. Hield - CHI - G"), "Buddy Hield")
+        XCTAssertNil(who("G -- Green NOP"))
+    }
+
     func testNonPlayerCellsAreIgnored() {
         for junk in ["Brun and Gun", "Highlights", "dnp", "40+5", "Fri", "C", "G", "23", "Final", "Commish: Scott"] {
             XCTAssertNil(LeagueSheet.parseCell(junk), junk)
@@ -48,11 +65,11 @@ final class LeagueSheetTests: XCTestCase {
     }
 
     func testSheetIDFromLink() {
-        let id = "1A-e0RZJ-ccr9vSWwpQzHuR4tlcPMHlxONrbnQJR1oso"
+        let id = "1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-abcd"
         XCTAssertEqual(LeagueSheetClient.sheetID(from: "https://docs.google.com/spreadsheets/d/\(id)/edit?usp=sharing"), id)
         XCTAssertEqual(LeagueSheetClient.sheetID(from: id), id)
         XCTAssertNil(LeagueSheetClient.sheetID(from: "https://example.com"))
-        XCTAssertEqual(LeagueSheetClient.csvURL(id: id, tab: "W3")?.query, "tqx=out:csv&sheet=W3&headers=0")
+        XCTAssertEqual(LeagueSheetClient.csvURL(id: id, tab: "W3")?.query, "tqx=out:csv&headers=0&sheet=W3")
     }
 
     // MARK: Tab rollover (Tuesday 5 pm Pacific)
@@ -71,8 +88,8 @@ final class LeagueSheetTests: XCTestCase {
         let w = LeagueSheet.activeWeek(now: date("2026-11-04T01:00:00Z"))
         XCTAssertEqual(w.tab, "W3")
         XCTAssertEqual(w.key, "2026-11-03")
-        XCTAssertEqual(LeagueSheet.activeWeek(now: date("2026-11-10T00:59:00Z")).tab, "W3")
-        XCTAssertEqual(LeagueSheet.activeWeek(now: date("2026-11-10T01:00:00Z")).tab, "W4")
+        XCTAssertEqual(LeagueSheet.activeWeek(now: date("2026-11-11T00:59:00Z")).tab, "W3")
+        XCTAssertEqual(LeagueSheet.activeWeek(now: date("2026-11-11T01:00:00Z")).tab, "W4")
     }
 
     func testRolloverBeforeSeasonIsWeekOne() {
